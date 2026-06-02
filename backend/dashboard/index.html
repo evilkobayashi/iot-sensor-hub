@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IoT Sensor Hub</title>
+<style>
+  body{background:#0d1117;color:#c9d1d9;font-family:monospace;padding:2rem}
+  h1{color:#39d353}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1rem}
+  .card{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:1rem}
+  .card h3{color:#58a6ff;margin:0 0 .5rem}
+  .metric{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #21262d}
+  .val{color:#39d353;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>IoT Sensor Hub</h1>
+<div id="grid" class="grid"></div>
+<script>
+const es = new EventSource("/events");
+es.onmessage = e => {
+  const data = JSON.parse(e.data);
+  const nodes = {};
+  data.forEach(r => {
+    const k = `${r.location}/${r.node}`;
+    if (!nodes[k]) nodes[k] = {location: r.location, node: r.node, metrics: []};
+    nodes[k].metrics.push(r);
+  });
+  document.getElementById("grid").innerHTML = Object.values(nodes).map(n => `
+    <div class="card">
+      <h3>${n.location} / ${n.node}</h3>
+      ${n.metrics.map(m => `
+        <div class="metric">
+          <span>${m.metric}</span>
+          <span class="val">${Number(m.value).toFixed(1)}</span>
+        </div>`).join("")}
+    </div>`).join("");
+};
+</script>
+</body>
+</html>
